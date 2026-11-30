@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e5de039a592b1535faabdd185be90015",
+    "content-hash": "a786734e1d25325ffcc106adfd164f11",
     "packages": [
         {
             "name": "kucrut/vite-for-wp",

@@ -1,7 +1,7 @@
 {
   "name": "@webikon/webentor-core",
   "homepage": "https://webikon.sk",
-  "version": "0.15.11",
+  "version": "0.15.12",
   "description": "Core functionality and useful utilities for Webentor Stack",
   "license": "MIT",
   "author": "Webikon s.r.o.",
@@ -146,6 +146,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test": "php tests/cloudinary-fetch-url.php",
     "lint": "npm run lint:js && npm run lint:css",
     "lint:js": "eslint core-js resources/scripts resources/blocks",
     "lint:css": "stylelint \"resources/**/*.{vue,css,sass,scss,less}\"",
