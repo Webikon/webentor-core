@@ -1,5 +1,13 @@
 # Webentor Core Changelog
 
+## Unreleased (next patch: 0.15.12)
+
+- **Cloudinary fetch URLs contain no literal commas.** Naive `srcset` parsers (some crawlers)
+  split on every comma and requested junk URLs. Transformation params are now joined with
+  `%2C`, and the format goes in its own chained `/f_auto` component, so CDN format
+  negotiation and the delivered images do not change.
+  E.g. `c_auto,f_auto,q_auto:good,w_960` → `c_auto%2Cq_auto:good%2Cw_960/f_auto`.
+
 ## 0.15.11
 
 - **Custom block colours render on the frontend.** Custom (`style.color.*`) picks were dropped

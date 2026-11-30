@@ -57,12 +57,21 @@ class CloudinaryClient
             $args['h'] = $size[1];
         }
 
-        // Convert to proper format, e.g 'w_100,h_100,c_fill'
+        $format = $args['f'] ?? '';
+        unset($args['f']);
+
+        // Convert to proper format, e.g 'c_fill%2Cw_100%2Ch_100/f_auto'.
+        // Naive srcset parsers split on literal commas, so encode them; f_ stays a
+        // separate unencoded component because the CDN only negotiates format on a literal f_auto.
         $args = array_map(function ($key, $value) {
             return "{$key}_{$value}";
         }, array_keys($args), $args);
 
-        $args_string = join(',', $args);
+        $args_string = join('%2C', $args);
+
+        if (!empty($format)) {
+            $args_string .= "/f_{$format}";
+        }
 
         $fetch_url = "https://res.cloudinary.com/{$cloud_name}/image/fetch/{$args_string}/{$url}";
 
