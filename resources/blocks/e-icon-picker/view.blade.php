@@ -16,12 +16,15 @@
       $svg_width = 'auto';
       $svg_height = 'auto';
   }
+
+  // esc_url() drops disallowed schemes (javascript:), so the icon renders unlinked
+  $icon_link = !empty($attributes['link']['url']) ? esc_url($attributes['link']['url']) : '';
 @endphp
 
 @if (!empty($attributes['icon']['name']))
-  @if (!empty($attributes['link']['url']))
+  @if ($icon_link)
     <a
-      href="{{ $attributes['link']['url'] }}"
+      href="{!! $icon_link !!}"
       target="{{ !empty($attributes['link']['opensInNewTab']) ? '_blank' : '_self' }}"
       title="{{ $attributes['link']['title'] }}"
       class="e-svg-link e-svg-icon-wrapper {{ $attributes['color'] ?? '' }}"

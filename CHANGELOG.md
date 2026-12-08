@@ -6,6 +6,13 @@
   site-logo `title` print through `esc_attr()` like WordPress core does, so already-encoded text
   (`Tom &amp; Jerry`, texturized titles, the site name) no longer renders as `Tom &amp;amp; Jerry`.
   The search input `value` reads the raw query (`get_search_query(false)`) and escapes it once.
+- **Security: editor-entered links go through `esc_url()`.** `e-image`, `e-icon-picker` and
+  `l-flexible-container` printed the link URL with `{{ }}`, which does not stop `javascript:`
+  URLs, so anyone who can edit a block could run script in the browser of whoever clicks it. A link with a
+  disallowed scheme is now dropped and the block renders unlinked.
+- **Consumer check (manual):** grep theme views for the same two sinks and fix real hits:
+  `="{!! … !!}"` printing editor/ACF values into an attribute (use `esc_attr()`/`esc_url()`), and
+  `href="{{ … }}"` with an editor/ACF URL (use `{!! esc_url(…) !!}`; `{{ }}` would double-encode it).
 
 ## 0.15.13
 

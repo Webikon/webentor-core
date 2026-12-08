@@ -8,6 +8,9 @@
    * @param string $block_classes Block classes.
    * @param object $block WP_Block_Type instance.
    **/
+
+  // esc_url() drops disallowed schemes (javascript:), so the image renders unlinked
+  $img_link_href = !empty($img_link_url) ? esc_url($img_link_url) : '';
 @endphp
 
 @if (!empty($attributes['imgId']))
@@ -15,9 +18,9 @@
     <div class="wbtr:flex wbtr:flex-col wbtr:gap-2">
     @endnotempty
 
-    @if (!empty($img_link_url))
+    @if ($img_link_href)
       <a
-        href="{{ $img_link_url }}"
+        href="{!! $img_link_href !!}"
         target="{{ $img_link_target }}"
         title="{{ $img_link_title }}"
         class="{{ $img_link_class }}"
@@ -41,7 +44,7 @@
       ) !!}
     @endif
 
-    @if (!empty($img_link_url))
+    @if ($img_link_href)
       </a>
     @endif
 
