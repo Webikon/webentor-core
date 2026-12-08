@@ -1,6 +1,6 @@
 # Webentor Core Changelog
 
-## Unreleased
+## 0.15.13
 
 - **Security: block attributes are escaped in HTML attributes.** `<x-button>` escapes `title` and
   runs `href` through `esc_url()`; the label goes through `wp_kses_post()`. `e-svg` escapes its
@@ -24,7 +24,9 @@
   the theme's `webentor` translations without JS translation files.
 - **`<x-button>` without a `variant` gets `btn btn--primary`.** A missing space rendered
   `btnbtn--primary`, so those buttons had neither class and no button styling.
-- Consumer migration: `composer update webikon/webentor-core` (pulls in `enshrined/svg-sanitize`).
+- Consumer migration: `pnpm up @webikon/webentor-core` and `composer update webikon/webentor-core`
+  within `^0.15` (Composer pulls in `enshrined/svg-sanitize`). To translate core's frontend strings
+  (slider labels, breadcrumbs, 404, post card), apply the theme 2.1.11 `translate:pot` change.
   Multisite-global-media projects hook `webentor/image_alt` to read the alt from the media site.
 
 ## 0.15.12
