@@ -1,4 +1,3 @@
-import { __ } from '@wordpress/i18n';
 import Swiper from 'swiper/bundle';
 
 import { debounce, throttle } from './_utils';
@@ -225,11 +224,13 @@ class SliderComponent {
 
   updateAutoplayButtonState(swiper) {
     if (this.autoplayButton) {
+      // Labels come from Blade (server-translated): themes don't ship JS translations
+      const { labelPause, labelPlay } = this.autoplayButton.dataset;
       this.autoplayButton.setAttribute(
         'aria-label',
         swiper?.autoplay.running && !swiper?.autoplay.paused
-          ? __('Pause autoplay', 'webentor')
-          : __('Start autoplay', 'webentor'),
+          ? labelPause
+          : labelPlay,
       );
     }
     this.element.classList.toggle(

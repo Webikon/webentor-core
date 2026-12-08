@@ -19,7 +19,9 @@
   read it from the attachment (empty `alt=""` otherwise) and no longer print `retina="1"`.
   New `webentor/image_alt` filter on `get_image_alt()` for attachments stored on another site.
 - **Slider buttons are accessible.** Arrows and the autoplay toggle get `type="button"` and an
-  `aria-label`, and show a `:focus-visible` outline instead of `outline: none`.
+  `aria-label`, and show a `:focus-visible` outline instead of `outline: none`. The autoplay
+  toggle reads its Pause/Start labels from `data-label-*` attributes printed by PHP, so they follow
+  the theme's `webentor` translations without JS translation files.
 - **`<x-button>` without a `variant` gets `btn btn--primary`.** A missing space rendered
   `btnbtn--primary`, so those buttons had neither class and no button styling.
 - Consumer migration: `composer update webikon/webentor-core` (pulls in `enshrined/svg-sanitize`).

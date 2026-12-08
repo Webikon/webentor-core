@@ -136,6 +136,8 @@
           <button
             type="button"
             class="slider-autoplay-btn js-autoplay-btn wbtr:opacity-80"
+            data-label-pause="{{ __('Pause autoplay', 'webentor') }}"
+            data-label-play="{{ __('Start autoplay', 'webentor') }}"
             aria-label="{{ !empty($autoplay) ? __('Pause autoplay', 'webentor') : __('Start autoplay', 'webentor') }}"
           >
             <span class="slider-autoplay-icon slider-autoplay-icon--play">
