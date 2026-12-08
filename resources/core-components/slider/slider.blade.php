@@ -69,7 +69,11 @@
         <div
           class="slider-arrows slider-arrows--prev {{ !empty($arrows_inside) ? 'slider-arrows--inside wbtr:absolute wbtr:left-3 wbtr:z-10 wbtr:-translate-y-1/2 wbtr:top-1/2 wbtr:hidden wbtr:items-center wbtr:justify-center wbtr:group-[.slider-enabled]:flex' : 'slider-arrows--outside flex items-center' }}"
         >
-          <button class="slider-arrow-btn js-slider-button-prev wbtr:outline-none">
+          <button
+            type="button"
+            class="slider-arrow-btn js-slider-button-prev"
+            aria-label="{{ __('Previous slide', 'webentor') }}"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 16 16"
@@ -98,7 +102,11 @@
         <div
           class="slider-arrows slider-arrows--next {{ !empty($arrows_inside) ? 'slider-arrows--inside wbtr:absolute wbtr:right-3 wbtr:z-10 wbtr:-translate-y-1/2 wbtr:top-1/2 wbtr:hidden wbtr:items-center wbtr:justify-center wbtr:group-[.slider-enabled]:flex' : 'slider-arrows--outside flex items-center' }}"
         >
-          <button class="slider-arrow-btn js-slider-button-next wbtr:outline-none">
+          <button
+            type="button"
+            class="slider-arrow-btn js-slider-button-next"
+            aria-label="{{ __('Next slide', 'webentor') }}"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 16 16"
@@ -125,7 +133,11 @@
         ></div>
 
         @if (!empty($show_autoplay_control))
-          <button class="slider-autoplay-btn js-autoplay-btn wbtr:opacity-80">
+          <button
+            type="button"
+            class="slider-autoplay-btn js-autoplay-btn wbtr:opacity-80"
+            aria-label="{{ !empty($autoplay) ? __('Pause autoplay', 'webentor') : __('Start autoplay', 'webentor') }}"
+          >
             <span class="slider-autoplay-icon slider-autoplay-icon--play">
               @svg('images.svg.play', 'size-5')
             </span>

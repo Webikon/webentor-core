@@ -122,7 +122,7 @@
 
       <img
         src="{!! \Webentor\Core\get_resized_image_url($img_id, [1920, $height_basic], $crop_basic) !!}"
-        alt="{!! \Webentor\Core\get_image_alt($img_id) !!}"
+        alt="{{ \Webentor\Core\get_image_alt($img_id) }}"
         loading="{{ $lazyload_image ? 'lazy' : 'eager' }}"
         class="w-section-img wbtr:absolute wbtr:inset-0 wbtr:h-full wbtr:w-full wbtr:object-cover"
       >

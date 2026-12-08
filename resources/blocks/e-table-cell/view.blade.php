@@ -13,8 +13,8 @@
 @endphp
 
 <{{ $tag }}
-  {!! !empty($attributes['rowSpan']) ? "rowspan={$attributes['rowSpan']}" : '' !!}
-  {!! !empty($attributes['colSpan']) ? "colspan={$attributes['colSpan']}" : '' !!}
+  @if (!empty($attributes['rowSpan'])) rowspan="{{ max(1, absint($attributes['rowSpan'])) }}" @endif
+  @if (!empty($attributes['colSpan'])) colspan="{{ max(1, absint($attributes['colSpan'])) }}" @endif
 >
   {!! $innerBlocksContent ?? '' !!}
   </{{ $tag }}>

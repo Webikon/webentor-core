@@ -86,7 +86,7 @@
     ]
   },
   "resources/core-components/slider/slider.style.css": {
-    "file": "assets/sliderStyles-CIq9Jko8.css",
+    "file": "assets/sliderStyles-c2W8LU9k.css",
     "name": "sliderStyles",
     "names": [
       "sliderStyles.css"
@@ -104,7 +104,7 @@
     ]
   },
   "resources/styles/app.css": {
-    "file": "assets/coreAppStyles-DmG33gMH.css",
+    "file": "assets/coreAppStyles-BqStvBMQ.css",
     "name": "coreAppStyles",
     "names": [
       "coreAppStyles.css"
@@ -113,7 +113,7 @@
     "isEntry": true
   },
   "resources/styles/editor.css": {
-    "file": "assets/coreEditorStyles--2_hxicb.css",
+    "file": "assets/coreEditorStyles-DXXaWV5P.css",
     "name": "coreEditorStyles",
     "names": [
       "coreEditorStyles.css"

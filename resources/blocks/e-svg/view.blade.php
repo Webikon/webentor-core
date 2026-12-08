@@ -15,12 +15,15 @@
   $svg_content = !empty($attributes['imgId'])
       ? \Webentor\Core\modify_svg_attributes($attributes['imgId'], $svg_width, $svg_height, 'e-svg ' . $block_classes)
       : null;
+
+  // {!! !!} below: esc_url output is attribute-safe; '' (e.g. javascript:) drops the link
+  $svg_link = esc_url($attributes['link']['url'] ?? '');
 @endphp
 
 @if (!empty($svg_content))
-  @if (!empty($attributes['link']['url']))
+  @if ($svg_link)
     <a
-      href="{{ $attributes['link']['url'] }}"
+      href="{!! $svg_link !!}"
       target="{{ !empty($attributes['link']['opensInNewTab']) ? '_blank' : '_self' }}"
       title="{{ $attributes['link']['title'] }}"
       class="e-svg-link"

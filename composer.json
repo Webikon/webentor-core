@@ -30,7 +30,8 @@
     }
   },
   "require": {
-    "kucrut/vite-for-wp": "^0.11.6"
+    "kucrut/vite-for-wp": "^0.11.6",
+    "enshrined/svg-sanitize": "^1.1"
   },
   "require-dev": {
     "php": ">=8.2",

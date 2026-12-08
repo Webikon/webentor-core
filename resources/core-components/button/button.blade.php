@@ -3,7 +3,7 @@
 Usage:
 <x-button
   url="{{ $attributes['button']['url'] }}"
-  title="{!! $attributes['button']['title'] !!}"
+  title="{{ $attributes['button']['title'] }}"
   openInNewTab="{{ $attributes['button']['newTab'] ?? false }}"
   variant="{{ $attributes['button']['variant'] ?? '' }}"
   :dataAttributes="[
@@ -20,6 +20,8 @@ Usage:
 --}}
 
 @php
+  // esc_url() returns '' for disallowed schemes (javascript:), so the href is dropped entirely
+  $href = !empty($url) ? esc_url($url) : '';
   $dataAttributesInline = '';
   if (!empty($dataAttributes)) {
       $dataAttributesInline = implode(
@@ -37,33 +39,34 @@ Usage:
   }
 @endphp
 
+{{-- esc_attr/esc_url, not {{ }}: props usually arrive already e()-escaped and must not be double-encoded --}}
 @if (!empty($element) && $element === 'a')
   <a
     class="{{ $classes ?? '' }}"
-    title="{!! $title !!}"
+    title="{!! esc_attr($title) !!}"
     @if (!empty($id)) id="{{ $id }}" @endif
-    @if (!empty($url)) href="{!! $url !!}" @endif
+    @if ($href) href="{!! $href !!}" @endif
     @if (!empty($openInNewTab)) target="_blank" rel="noopener noreferrer" @endif
     @if (!empty($disabled)) disabled @endif
     @if (!empty($useAsToggle)) @click.prevent="toggleOpen = !toggleOpen" @endif
     {!! $dataAttributesInline !!}
   >
     <span class="btn__text">
-      {!! $title !!}
+      {!! wp_kses_post($title) !!}
     </span>
     {!! $icon ?? '' !!}
   </a>
 @elseif (!empty($element) && $element === 'button')
   <button
     class="{{ $classes ?? '' }}"
-    title="{!! $title !!}"
+    title="{!! esc_attr($title) !!}"
     @if (!empty($id)) id="{{ $id }}" @endif
     @if (!empty($disabled)) disabled @endif
     @if (!empty($buttonType)) type="{{ $buttonType }}" @endif
     {!! $dataAttributesInline !!}
   >
     <span class="btn__text">
-      {!! $title !!}
+      {!! wp_kses_post($title) !!}
     </span>
     {!! $icon ?? '' !!}
   </button>

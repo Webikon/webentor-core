@@ -82,6 +82,8 @@ function get_resized_cloud_picture(int $attachment_id, array|string $default_siz
         $default_size = [0, 0];
     }
 
+    $attr['alt'] = $attr['alt'] ?? get_image_alt($attachment_id);
+
     return get_resized_cloud_picture_by_url($url, $default_size, $sizes, $attr, $options);
 }
 
@@ -100,8 +102,9 @@ function get_resized_cloud_picture(int $attachment_id, array|string $default_siz
  */
 function get_resized_cloud_image_by_url(string $url, array $size, $crop = 'fill', $attr = [], $options = []): string
 {
-    // Turn on retina by default
-    $attr['retina'] = $attr['retina'] ?? true;
+    // Turn on retina by default; it is an option, not an <img> attribute
+    $retina = $attr['retina'] ?? true;
+    unset($attr['retina']);
 
     $html = '';
     $width = $size[0] ?? null;
@@ -113,7 +116,7 @@ function get_resized_cloud_image_by_url(string $url, array $size, $crop = 'fill'
     $default_attr = [
         'src'   => get_resized_cloud_image_url_by_url($url, $size, $crop, $options),
         'class' => 'cloud-img',
-        'retina' => true,
+        'alt'   => '',
     ];
 
     if (wp_lazy_loading_enabled('img', 'wp_get_attachment_image')) {
@@ -133,7 +136,7 @@ function get_resized_cloud_image_by_url(string $url, array $size, $crop = 'fill'
         unset($attr['decoding']);
     }
 
-    if ($attr['retina']) {
+    if ($retina) {
         $retina_size = [$retina_width, $retina_height];
         $attr['srcset'] = get_resized_cloud_image_url_by_url($url, $retina_size, $crop, $options) . ' 2x';
     }
@@ -168,6 +171,8 @@ function get_resized_cloud_image(int $attachment_id, array $size, $crop = 'fill'
     if (empty($url)) {
         return '';
     }
+
+    $attr['alt'] = $attr['alt'] ?? get_image_alt($attachment_id);
 
     return get_resized_cloud_image_by_url($url, $size, $crop, $attr, $options);
 }
@@ -380,7 +385,7 @@ function get_image_object(int $attachment_id, string $size): bool|array
 }
 
 /**
- * Get image alt attribute
+ * Get image alt attribute. Returns raw text: escape it where you print it.
  *
  * @param int $attachment_id
  *
@@ -388,7 +393,15 @@ function get_image_object(int $attachment_id, string $size): bool|array
  */
 function get_image_alt(int $attachment_id): string
 {
-    return get_post_meta($attachment_id, '_wp_attachment_image_alt', true);
+    $alt = (string) get_post_meta($attachment_id, '_wp_attachment_image_alt', true);
+
+    /**
+     * Filter image alt, e.g. to resolve attachments stored on another site (multisite global media).
+     *
+     * @param string $alt           Alt text from the current site's attachment meta.
+     * @param int    $attachment_id Attachment ID.
+     */
+    return (string) apply_filters('webentor/image_alt', $alt, $attachment_id);
 }
 
 /**
@@ -401,17 +414,67 @@ add_filter('upload_mimes', function ($mimes) {
 });
 
 /**
- * Validate SVG files during upload.
+ * Let SVGs through core's content-based type check (it cannot detect SVG as an image).
+ * Every other file keeps core's verdict.
  */
 add_filter('wp_check_filetype_and_ext', function ($data, $file, $filename, $mimes) {
-    $filetype = wp_check_filetype($filename, $mimes);
+    if (!empty($data['ext'])) {
+        return $data;
+    }
 
-    return [
-        'ext' => $filetype['ext'],
-        'type' => $filetype['type'],
-        'proper_filename' => $data['proper_filename']
-    ];
+    $filetype = wp_check_filetype($filename, $mimes);
+    if ($filetype['type'] !== 'image/svg+xml' || !is_readable($file)) {
+        return $data;
+    }
+
+    $real_mime = (new \finfo(FILEINFO_MIME_TYPE))->file($file);
+    if (!in_array($real_mime, ['image/svg+xml', 'text/xml', 'application/xml'], true)) {
+        return $data;
+    }
+
+    return array_merge($data, ['ext' => $filetype['ext'], 'type' => $filetype['type']]);
 }, 10, 4);
+
+/**
+ * Sanitize SVG uploads (scripts, event handlers, javascript: links, external refs).
+ * Uploaded SVGs are served same-origin and inlined by e-svg, so a scripted SVG is stored XSS.
+ */
+function sanitize_svg_upload(array $file): array
+{
+    $filetype = wp_check_filetype($file['name'] ?? '');
+    if ($filetype['type'] !== 'image/svg+xml' || !empty($file['error'])) {
+        return $file;
+    }
+
+    $content = file_get_contents($file['tmp_name']);
+    $clean = false;
+
+    if ($content !== false && class_exists(\enshrined\svgSanitize\Sanitizer::class)) {
+        $sanitizer = new \enshrined\svgSanitize\Sanitizer();
+        $sanitizer->removeRemoteReferences(true);
+        $clean = $sanitizer->sanitize($content);
+    }
+
+    if ($clean === false || file_put_contents($file['tmp_name'], $clean) === false) {
+        $file['error'] = __('This SVG file could not be sanitized and was not uploaded.', 'webentor');
+    }
+
+    return $file;
+}
+add_filter('wp_handle_upload_prefilter', __NAMESPACE__ . '\\sanitize_svg_upload');
+add_filter('wp_handle_sideload_prefilter', __NAMESPACE__ . '\\sanitize_svg_upload');
+
+/**
+ * wp_upload_bits() (XML-RPC media, some importers) skips both prefilters and cannot
+ * rewrite the file, so refuse SVGs there unless the user may upload anything.
+ */
+add_filter('wp_upload_bits', function ($upload) {
+    if (wp_check_filetype($upload['name'] ?? '')['type'] === 'image/svg+xml' && !current_user_can('unfiltered_upload')) {
+        return __('SVG files must be uploaded through the media library.', 'webentor');
+    }
+
+    return $upload;
+});
 
 /**
  * Helper function to modify SVG attributes.
@@ -424,6 +487,16 @@ add_filter('wp_check_filetype_and_ext', function ($data, $file, $filename, $mime
  */
 function modify_svg_attributes($attachment_id, $width, $height, $class)
 {
+    // Only inline real SVG attachments; anything else would be printed raw into the page
+    if (get_post_mime_type($attachment_id) !== 'image/svg+xml') {
+        return '';
+    }
+
+    // Block attributes (editor input) go into the <svg> tag
+    $width = $width === null ? null : esc_attr($width);
+    $height = $height === null ? null : esc_attr($height);
+    $class = $class === null ? null : esc_attr($class);
+
     $svg_file = get_attached_file($attachment_id ?? '');
 
     if (!file_exists($svg_file)) {

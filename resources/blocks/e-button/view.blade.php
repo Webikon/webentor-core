@@ -14,6 +14,7 @@
   }
 @endphp
 
+{{-- Raw on purpose: the button component escapes title at the sink --}}
 <x-button
   url="{{ $attributes['button']['url'] ?? '' }}"
   title="{!! $attributes['button']['title'] ?? '' !!}"
