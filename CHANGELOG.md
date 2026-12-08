@@ -1,5 +1,12 @@
 # Webentor Core Changelog
 
+## Unreleased
+
+- **No more double-encoded attribute text.** The l-section image `alt` and video label and the
+  site-logo `title` print through `esc_attr()` like WordPress core does, so already-encoded text
+  (`Tom &amp; Jerry`, texturized titles, the site name) no longer renders as `Tom &amp;amp; Jerry`.
+  The search input `value` reads the raw query (`get_search_query(false)`) and escapes it once.
+
 ## 0.15.13
 
 - **Security: block attributes are escaped in HTML attributes.** `<x-button>` escapes `title` and

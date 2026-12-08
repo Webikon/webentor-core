@@ -14,7 +14,7 @@
       name="{{ $search_name ?? 's' }}"
       placeholder="{{ $search_placeholder ?? __('Search', 'webentor') }}"
       class="w-search-input-form__input wbtr:bg-gray-50 {{ $input_classes ?? '' }} wbtr:w-full wbtr:rounded-full wbtr:py-2.5 wbtr:pl-5 wbtr:pr-12 wbtr:text-current"
-      value="{{ $search_value ?? get_search_query() }}"
+      value="{{ $search_value ?? get_search_query(false) }}"
       {!! $search_input_attributes ?? '' !!}
     >
 

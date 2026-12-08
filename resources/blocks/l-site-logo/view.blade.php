@@ -14,7 +14,7 @@
 
 <a
   href="{{ $home_url }}"
-  title="{{ get_bloginfo('name', 'display') }}"
+  title="{!! esc_attr(get_bloginfo('name', 'display')) !!}"
 >
   @svg('images.svg.site-logo', 'wbtr:h-11 wbtr:w-auto sm:wbtr:w-auto wbtr:text-white')
 </a>
