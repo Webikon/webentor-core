@@ -154,7 +154,7 @@ class Button extends Component
 
         // Handle classes
         $this->classes = 'js-btn btn';
-        $this->classes .= $this->variant ? " btn--{$variant}" : 'btn--primary';
+        $this->classes .= $this->variant ? " btn--{$variant}" : ' btn--primary';
         $this->classes .= $this->disabled ? ' btn--disabled' : '';
         $this->classes .= $this->fullWidth ? ' btn--full-width' : '';
         $this->classes .= $this->iconPosition ? " btn--icon-{$iconPosition}" : '';
