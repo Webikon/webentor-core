@@ -224,8 +224,10 @@ class SliderComponent {
 
   updateAutoplayButtonState(swiper) {
     if (this.autoplayButton) {
-      // Labels come from Blade (server-translated): themes don't ship JS translations
-      const { labelPause, labelPlay } = this.autoplayButton.dataset;
+      // Labels come from Blade (server-translated): themes don't ship JS translations.
+      // English fallback for theme slider overrides without the data attributes.
+      const { labelPause = 'Pause autoplay', labelPlay = 'Start autoplay' } =
+        this.autoplayButton.dataset;
       this.autoplayButton.setAttribute(
         'aria-label',
         swiper?.autoplay.running && !swiper?.autoplay.paused
