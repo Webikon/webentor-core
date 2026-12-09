@@ -1,6 +1,6 @@
 # Webentor Core Changelog
 
-## Unreleased
+## 0.15.14
 
 - **No more double-encoded attribute text.** The l-section image `alt` and video label and the
   site-logo `title` print through `esc_attr()` like WordPress core does, so already-encoded text
@@ -25,6 +25,7 @@
   `ReferenceError` for slugs like `my-tab`.
 - Hardening: the l-section overlay colour must be a hex colour, the icon-picker width/height are
   numbers, and the Cloudinary `<source srcset>` is escaped.
+- Dev tooling: `glob` 14 and patched transitive build/lint deps (no runtime change).
 - **Consumer check (manual):** grep theme views for the same two sinks and fix real hits:
   `="{!! … !!}"` printing editor/ACF values into an attribute (use `esc_attr()`/`esc_url()`), and
   `href="{{ … }}"` with an editor/ACF URL (use `{!! esc_url(…) !!}`; `{{ }}` would double-encode it).

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "115fc43a44da96ee55f28642433ed085",
+    "content-hash": "79e545177636bc58bb0e77d5fec2d7fb",
     "packages": [
         {
             "name": "enshrined/svg-sanitize",
