@@ -799,8 +799,18 @@ SettingsRegistry::register('border', __NAMESPACE__ . '\prepareBorderBlockClasses
  * @return string
  */
 add_filter('render_block_core/post-title', function ($block_content, $block) {
-    if (!empty($block['attrs']['customTypography'])) {
-        $block_content = str_replace('wp-block-post-title', 'wp-block-post-title ' . $block['attrs']['customTypography'], $block_content);
+    $classes = $block['attrs']['customTypography'] ?? '';
+    if (!$classes || !is_string($classes)) {
+        return $block_content;
+    }
+
+    // Tag processor escapes the value; a raw str_replace let `"` break out of the class attribute
+    $processor = new \WP_HTML_Tag_Processor($block_content);
+    if ($processor->next_tag(['class_name' => 'wp-block-post-title'])) {
+        foreach (preg_split('/\s+/', $classes, -1, PREG_SPLIT_NO_EMPTY) as $class) {
+            $processor->add_class($class);
+        }
+        $block_content = $processor->get_updated_html();
     }
 
     return $block_content;

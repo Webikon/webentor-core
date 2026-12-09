@@ -15,8 +15,15 @@ Facades\View::composer('e-query-loop.view', function (View $view) {
     // Build up query
     $query_attributes = $attributes['query'];
 
+    // Raw block JSON can name any post type; WP_Query doesn't check viewability (core/query does)
+    $post_types = array_filter((array) ($query_attributes['postType'] ?? 'post'), 'is_post_type_viewable');
+    if (!$post_types) {
+        $view->with('block_content', '');
+        return;
+    }
+
     $query_args = [
-        'post_type' => $query_attributes['postType'] ?? 'post',
+        'post_type' => $post_types,
         'post__not_in' => [get_the_ID()], // Ignore current post
     ];
     if (!empty($query_attributes['perPage'])) {

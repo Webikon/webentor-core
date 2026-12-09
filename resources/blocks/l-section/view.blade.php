@@ -38,7 +38,9 @@
   $overlay = $attributes['overlay'] ?? null;
   $has_overlay = !empty($overlay['enabled']);
   $overlay_opacity = isset($overlay['opacity']) ? (int) $overlay['opacity'] : 20;
-  $overlay_color = $overlay['color'] ?? '#000000';
+  // Editor uses <input type=color> (#rrggbb); anything else is CSS injected via raw block JSON
+  $overlay_color = is_string($overlay['color'] ?? null) ? sanitize_hex_color($overlay['color']) : '';
+  $overlay_color = $overlay_color ?: '#000000';
 
   $default_img_height =
       $attributes['imgSize']['height']['basic'] ?? apply_filters('webentor/l-section/default_img_height', 300);

@@ -10,6 +10,17 @@
   `l-flexible-container` printed the link URL with `{{ }}`, which does not stop `javascript:`
   URLs, so anyone who can edit a block could run script in the browser of whoever clicks it. A link with a
   disallowed scheme is now dropped and the block renders unlinked.
+- **Security: more Contributor-level XSS closed.** WordPress's kses filtering of block attributes
+  strips tags but not quotes or `?`, so these could still inject attributes: the `e-icon-picker`
+  icon name (sage-svg prints its class raw; names may only use letters, digits, `.`, `_`, `-`),
+  `customTypography` on `core/post-title` (now added with the HTML tag processor), and the
+  post-card link, which can be the ACF `external_url` text field (now `esc_url()`, so
+  `javascript:` renders unlinked).
+- **Security: query loops only show viewable post types.** `e-query-loop` and
+  `e-picker-query-loop` passed `postType` straight to `WP_Query`, so raw block JSON could list
+  published posts of private types (e.g. WooCommerce coupon codes). Same check as `core/query`.
+- Hardening: the l-section overlay colour must be a hex colour, the icon-picker width/height are
+  numbers, and the Cloudinary `<source srcset>` is escaped.
 - **Consumer check (manual):** grep theme views for the same two sinks and fix real hits:
   `="{!! … !!}"` printing editor/ACF values into an attribute (use `esc_attr()`/`esc_url()`), and
   `href="{{ … }}"` with an editor/ACF URL (use `{!! esc_url(…) !!}`; `{{ }}` would double-encode it).

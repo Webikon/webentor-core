@@ -43,7 +43,7 @@ function get_resized_cloud_picture_by_url(string $url, array|string $default_siz
                 } else {
                     $srcset = $img;
                 }
-                $html .= '<source media="(max-width:' . intval($breakpoint) . 'px)" srcset="' . $srcset . '">';
+                $html .= '<source media="(max-width:' . intval($breakpoint) . 'px)" srcset="' . esc_attr($srcset) . '">';
             }
         }
     }
@@ -349,7 +349,7 @@ function get_resized_picture(int $attachment_id, array|string $default_size, arr
                     } else {
                         $srcset = $img['src'];
                     }
-                    $html .= '<source media="(max-width:' . intval($breakpoint) . 'px)" srcset="' . $srcset . '">';
+                    $html .= '<source media="(max-width:' . intval($breakpoint) . 'px)" srcset="' . esc_attr($srcset) . '">';
                 }
             }
         }

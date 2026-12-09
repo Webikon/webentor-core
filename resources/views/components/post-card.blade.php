@@ -13,12 +13,14 @@
 
 @php
   $target = !empty($in_new) && $in_new ? 'target=_blank' : '';
+  // $url can be an editor-entered external URL; esc_url() drops `javascript:` and the card renders unlinked
+  $url = !empty($url) ? esc_url($url) : '';
 @endphp
 
 <div class="w-post-card wbtr:bg-gray-50 wbtr:flex wbtr:h-full wbtr:flex-col wbtr:gap-4">
   @notempty($url)
     <a
-      href="{{ $url }}"
+      href="{!! $url !!}"
       {{ $target }}
       class="w-post-card__img-link"
     >
@@ -45,7 +47,7 @@
       <div class="w-post-card__content-header">
         @notempty($url)
           <a
-            href="{{ $url }}"
+            href="{!! $url !!}"
             {{ $target }}
             class="w-post-card__title-link"
           >
@@ -72,7 +74,7 @@
 
     @notempty($url)
       <a
-        href="{{ $url }}"
+        href="{!! $url !!}"
         {{ $target }}
         class="w-post-card__read-more wbtr:text-16 wbtr:leading-150 wbtr:hover:wbtr:underline"
       >{{ __('Read more', 'webentor') }}</a>
