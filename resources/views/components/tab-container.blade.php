@@ -26,7 +26,7 @@
     class="{{ $classes ?? '' }} w-tab-container__content tab-container__content wbtr:flex wbtr:w-full wbtr:flex-col wbtr:items-start wbtr:justify-start"
   >
     @if (!empty($title) && empty($hide_title))
-      <h2 class="w-tab-container__title text-h2">{{ $title }}</h2>
+      <h2 class="w-tab-container__title text-h2">{!! wp_kses_post($title) !!}</h2>
     @endif
 
     @if ($tab_content)

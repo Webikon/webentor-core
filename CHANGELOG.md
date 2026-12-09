@@ -19,6 +19,10 @@
 - **Security: query loops only show viewable post types.** `e-query-loop` and
   `e-picker-query-loop` passed `postType` straight to `WP_Query`, so raw block JSON could list
   published posts of private types (e.g. WooCommerce coupon codes). Same check as `core/query`.
+- **Accordion, tab and 404 button titles render their formatting.** These RichText titles were
+  printed with `{{ }}`, so `&` showed as `&amp;` and bold/italic as literal tags; they now go
+  through `wp_kses_post()`. The `e-tabs` init event quotes the tab id, which threw a
+  `ReferenceError` for slugs like `my-tab`.
 - Hardening: the l-section overlay colour must be a hex colour, the icon-picker width/height are
   numbers, and the Cloudinary `<source srcset>` is escaped.
 - **Consumer check (manual):** grep theme views for the same two sinks and fix real hits:

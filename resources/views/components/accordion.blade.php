@@ -66,7 +66,7 @@
       :aria-expanded="expanded"
       class="{{ $btn_classes ?? '' }} w-accordion__btn accordion-btn text-headline wbtr:text-gray-700 wbtr:flex wbtr:w-full wbtr:items-center wbtr:justify-between wbtr:py-2.5 wbtr:text-left"
     >
-      <span class="w-accordion__btn-title accordion-btn-title">{{ $title }}</span>
+      <span class="w-accordion__btn-title accordion-btn-title">{!! wp_kses_post($title) !!}</span>
       <span
         x-bind:class="{ '-wbtr:rotate-90': expanded, 'wbtr:rotate-90': !expanded }"
         class="w-accordion__btn-icon accordion-btn-icon transition-transform"

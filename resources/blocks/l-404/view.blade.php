@@ -29,7 +29,7 @@
   @if (!empty($attributes['button']['showButton']))
     <x-button
       url="{{ function_exists('pll_home_url') ? pll_home_url() : get_home_url() }}"
-      title="{{ $attributes['button']['title'] ?? __('Go to homepage', 'webentor') }}"
+      title="{!! $attributes['button']['title'] ?? __('Go to homepage', 'webentor') !!}"
       openInNewTab="{{ false }}"
       variant="{{ $attributes['button']['variant'] ?? 'primary' }}"
       icon="{{ !empty($attributes['button']['showIcon']) && !empty($attributes['button']['icon']['name']) ? $attributes['button']['icon']['name'] : '' }}"
