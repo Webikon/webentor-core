@@ -149,13 +149,26 @@ function register_block_from_filename($filename)
 
     // Only add the render callback if the block has a file called markdown.php in it's directory
     $block_options['render_callback'] = function ($attributes, $content, $block) {
+        $parent_ref = $block->parsed_block['webentorParentRef'] ?? null;
+        $parent_block = $parent_ref ? block_parent_handoff($parent_ref) : null;
+
         // Pass $attributes through rather than re-reading $block->attributes: this is
         // the argument WP guarantees carries resolved Block Bindings values
         // (Pattern Overrides, post meta, …) for dynamic blocks.
-        return render_block_blade($block, null, $attributes);
+        // WP has already rendered the inner blocks into $content, so reuse it instead of rendering them again.
+        // shortcut: a root block rendered via `new WP_Block()->render()` skips render_block_data, so its
+        // saved whitespace stays in $content; add a guard if a consumer starts doing that.
+        return render_block_blade($block, $parent_block, $attributes, $content);
     };
+    // Marks the blocks handled by the render_block_data filter below.
+    $block_options['webentor_blade'] = true;
 
     $registered_block = register_block_type_from_metadata($block_folder, $block_options);
+
+    // Blocks that render their inner blocks themselves (query loops, once per post) opt out of WP's own pass.
+    if ($registered_block && !empty($registered_block->supports['webentor']['skipInnerBlocks'])) {
+        $registered_block->skip_inner_blocks = true;
+    }
 
     // Add all custom blocks to allowed block types
     add_filter(
@@ -182,14 +195,70 @@ function register_block_from_filename($filename)
 }
 
 /**
- * Render blade view from block object and also handle inner blocks.
+ * Prepare Blade blocks for WP's single render pass, where inner blocks render before the parent's callback.
  *
- * @param  \WP_Block  $block
- * @param  \WP_Block  $parent_block
- * @param  array|null $attributes Resolved attributes, defaults to the block's own.
+ * @param  array          $parsed_block
+ * @param  array          $source_block
+ * @param  \WP_Block|null $parent_block
+ * @return array
+ */
+add_filter('render_block_data', function ($parsed_block, $source_block, $parent_block = null) {
+    $block_type = \WP_Block_Type_Registry::get_instance()->get_registered($parsed_block['blockName'] ?? '');
+    if (!$block_type || empty($block_type->webentor_blade)) {
+        return $parsed_block;
+    }
+
+    // Blank the static chunks between children (whitespace, saved markup) so $content is children only,
+    // as innerBlocksContent always was. Null slots stay, so children keep their order.
+    if (!empty($parsed_block['innerContent'])) {
+        $parsed_block['innerContent'] = array_map(fn($chunk) => is_string($chunk) ? '' : $chunk, $parsed_block['innerContent']);
+    }
+
+    // Only a scalar ref goes into the parsed block: it reaches other filters and may be serialized.
+    if ($parent_block instanceof \WP_Block) {
+        $parsed_block['webentorParentRef'] = block_parent_handoff($parent_block);
+    }
+
+    return $parsed_block;
+}, PHP_INT_MAX, 3);
+
+/**
+ * Hand a parent block from render_block_data over to its child's render callback.
+ * Pass the parent to store it and get a ref back; pass the ref to take the parent out.
+ *
+ * @param  \WP_Block|int $parent_or_ref
+ * @return \WP_Block|int|null
+ */
+function block_parent_handoff($parent_or_ref)
+{
+    static $parents = [];
+    static $last_ref = 0;
+
+    if ($parent_or_ref instanceof \WP_Block) {
+        $parents[++$last_ref] = $parent_or_ref;
+
+        return $last_ref;
+    }
+
+    $parent_block = $parents[$parent_or_ref] ?? null;
+    unset($parents[$parent_or_ref]);
+
+    return $parent_block;
+}
+
+/**
+ * Render blade view from block object.
+ *
+ * Inner blocks come from WP's render pass ($inner_blocks_html). Direct callers that pass none get
+ * them rendered here recursively, as before.
+ *
+ * @param  \WP_Block    $block
+ * @param  \WP_Block    $parent_block
+ * @param  array|null   $attributes        Resolved attributes, defaults to the block's own.
+ * @param  string|null  $inner_blocks_html Already rendered inner blocks.
  * @return string
  */
-function render_block_blade($block, $parent_block = null, $attributes = null)
+function render_block_blade($block, $parent_block = null, $attributes = null, $inner_blocks_html = null)
 {
     // We don't need to render blocks in admin or while saving, this will dramatically improve Gutenberg loading time
     if (is_admin() || wp_doing_ajax() || (!empty($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST' && defined('REST_REQUEST'))) {
@@ -200,10 +269,9 @@ function render_block_blade($block, $parent_block = null, $attributes = null)
         return;
     }
 
-    $inner_blocks_html = '';
-
-    // Handle inner blocks by recursively iterating through them and rendering them
-    if (!empty($block->inner_blocks)) {
+    // Handle inner blocks by recursively iterating through them and rendering them.
+    // skipInnerBlocks blocks (query loops) render their children per post themselves.
+    if ($inner_blocks_html === null && !empty($block->inner_blocks) && empty($block->block_type->skip_inner_blocks)) {
         foreach ($block->inner_blocks as $inner_block) {
             if (!empty($inner_block->inner_blocks)) {
                 $inner_blocks_html .= render_block_blade($inner_block, $block);
@@ -212,6 +280,7 @@ function render_block_blade($block, $parent_block = null, $attributes = null)
             }
         }
     }
+    $inner_blocks_html ??= '';
 
     $attributes = $attributes ?? $block->attributes;
 

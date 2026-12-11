@@ -59,6 +59,25 @@ function get_resized_cloud_picture_by_url(string $url, array|string $default_siz
 }
 
 /**
+ * Full-size attachment URL, memoized per request: the same image is often resized several times
+ * per page, and each lookup runs the attachment filters (e.g. multisite global media) again.
+ *
+ * @param  int          $attachment_id
+ * @return string|false
+ */
+function get_full_attachment_url($attachment_id)
+{
+    static $urls = [];
+    // ID 0 resolves to the global post, which changes inside loops.
+    if (!(int) $attachment_id) {
+        return wp_get_attachment_image_url($attachment_id, 'full');
+    }
+    $key = get_current_blog_id() . ':' . (int) $attachment_id;
+
+    return $urls[$key] ??= wp_get_attachment_image_url($attachment_id, 'full');
+}
+
+/**
  * Wrapper for Cloudinary image resizing function for whole <picture> element by attachment ID.
  *
  * @param int          $attachment_id
@@ -71,7 +90,7 @@ function get_resized_cloud_picture_by_url(string $url, array|string $default_siz
  */
 function get_resized_cloud_picture(int $attachment_id, array|string $default_size, array $sizes = [], array $attr = [], array $options = [])
 {
-    $url = wp_get_attachment_image_url($attachment_id, 'full');
+    $url = get_full_attachment_url($attachment_id);
 
     if (empty($url)) {
         return '';
@@ -166,7 +185,7 @@ function get_resized_cloud_image_by_url(string $url, array $size, $crop = 'fill'
  */
 function get_resized_cloud_image(int $attachment_id, array $size, $crop = 'fill', $attr = [], $options = [])
 {
-    $url = wp_get_attachment_image_url($attachment_id, 'full');
+    $url = get_full_attachment_url($attachment_id);
 
     if (empty($url)) {
         return '';
@@ -204,7 +223,7 @@ function get_resized_cloud_image_url_by_url($url, $size, $crop = 'fill', $option
  */
 function get_resized_cloud_image_url($attachment_id, $size, $crop = 'fill', $options = [])
 {
-    $url = wp_get_attachment_image_url($attachment_id, 'full');
+    $url = get_full_attachment_url($attachment_id);
 
     if (empty($url)) {
         return '';

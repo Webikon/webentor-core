@@ -630,6 +630,10 @@
               "description": "When set to true, the block will have additional Spacing controls (for paddings and margins).",
               "type": "boolean"
             },
+            "skipInnerBlocks": {
+              "description": "When set to true, WordPress does not render the inner blocks before the block itself, and innerBlocksContent is empty. Use it for blocks that render their inner blocks themselves (e.g. query loops, once per post).",
+              "type": "boolean"
+            },
             "layout": {
               "description": "When set to true, the block will have Display mode controls (block, flex, grid, hidden, etc.).",
               "type": ["boolean", "object"],

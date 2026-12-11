@@ -1,5 +1,22 @@
 # Webentor Core Changelog
 
+## 0.16.0
+
+- **Nested blocks render once.** The render callback now reuses the inner-blocks HTML WordPress
+  already rendered instead of rendering every child again, which made a block at depth d render
+  d+1 times. Measured on real sites: 57–74% fewer block renders and 15–75% faster uncached TTFB
+  on block-heavy pages; output is unchanged apart from the points below.
+- **`render_block` filters now reach nested Webentor blocks**, as they always did for top-level
+  ones: block supports, Block Visibility, and core's "Hide block" setting. A nested block an
+  editor marked hidden is now actually hidden. Spacing classes on core blocks no longer depend on
+  sitting inside a Webentor container.
+- **New `supports.webentor.skipInnerBlocks`** for blocks that render their children themselves
+  (`e-query-loop` and `e-picker-query-loop` set it), so the template is not rendered once more in
+  the wrong post context. `render_block_blade()` gains an optional fourth argument; direct callers
+  keep the old recursive behaviour.
+- Consumer migration: raise the constraint to `webikon/webentor-core: ^0.16` and
+  `@webikon/webentor-core: ^0.16.0`, then `wp acorn optimize:clear`.
+
 ## 0.15.14
 
 - **No more double-encoded attribute text.** The l-section image `alt` and video label and the

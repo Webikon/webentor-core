@@ -553,7 +553,8 @@ function get_effective_display_value_for_breakpoint($attributes, $breakpoint_nam
  */
 function get_effective_parent_display_value_for_breakpoint($parent_block, $breakpoint_name)
 {
-    if (!$parent_block || empty($parent_block->attributes)) {
+    // Not empty(): WP_Block::$attributes is a lazy magic property without __isset, so empty() is always true.
+    if (!$parent_block instanceof \WP_Block || !$parent_block->attributes) {
         return null;
     }
 
@@ -862,7 +863,8 @@ add_filter('block_type_metadata_settings', function ($settings, $metadata) {
  */
 function apply_spacing_to_wp_core_block(string $block_content, array $block, \WP_Block $instance): string
 {
-    if (empty($instance->attributes['spacing'])) {
+    // Not empty(): WP_Block::$attributes is a lazy magic property without __isset, so empty() is always true.
+    if (!($instance->attributes['spacing'] ?? null)) {
         return $block_content;
     }
 
