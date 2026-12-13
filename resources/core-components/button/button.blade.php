@@ -20,8 +20,10 @@ Usage:
 --}}
 
 @php
-  // esc_url() returns '' for disallowed schemes (javascript:), so the href is dropped entirely
-  $href = !empty($url) ? esc_url($url) : '';
+  // esc_url() returns '' for disallowed schemes (javascript:), so the href is dropped entirely.
+  // Undo one `&amp;` first: $url usually arrives e()-escaped and stored URLs may already hold `&amp;`,
+  // which esc_url() alone turns into `&#038;amp;`. Only `&amp;`: decoded quotes would be stripped.
+  $href = !empty($url) ? esc_url(str_replace('&amp;', '&', $url)) : '';
   $dataAttributesInline = '';
   if (!empty($dataAttributes)) {
       $dataAttributesInline = implode(

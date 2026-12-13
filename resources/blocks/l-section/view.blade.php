@@ -150,7 +150,7 @@
       @if ($disable_video_mobile) data-disable-mobile="1" @endif
     >
       <source
-        data-src="{{ esc_url($video_url) }}"
+        data-src="{!! esc_url($video_url) !!}"
         type="{{ esc_attr($video_mime) }}"
       >
     </video>

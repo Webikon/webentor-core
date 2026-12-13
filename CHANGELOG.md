@@ -1,5 +1,23 @@
 # Webentor Core Changelog
 
+## 0.16.1
+
+- **`e-query-loop` keeps plugin post ordering.** Since 0.15.13 the loop passed `post_type` as
+  an array, and ordering plugins that only act on a single string `post_type` (Simple Custom Post
+  Order and similar) stopped applying, so loops fell back to date order. One post type is passed
+  as a string again; the viewability check is unchanged.
+- **`<x-button>` links no longer double-encode `&`.** The `url` prop usually arrives
+  `{{ }}`-escaped, and editor-stored URLs can already contain `&amp;`, so `esc_url()` printed
+  `&#038;amp;` and the browser received a literal `&amp;` in the query string (e.g.
+  `?a=1&amp;b=2` dropped `b`). One `&amp;` is undone before `esc_url()` (other entities are left
+  alone, so quoted values survive); disallowed schemes are still dropped.
+- The `l-section` background video `data-src` printed `{{ esc_url() }}`, double-encoding `&` in
+  video URLs with a query string. It is now printed once.
+- A transparent patch within `^0.16`: `pnpm up @webikon/webentor-core` and
+  `composer update webikon/webentor-core`, then `wp acorn optimize:clear`. Themes that override
+  `core-components/button/button.blade.php` with a pre-0.15.13 copy miss this and the 0.15.13
+  escaping fixes: diff the override against core and drop it if nothing is custom.
+
 ## 0.16.0
 
 - **Nested blocks render once.** The render callback now reuses the inner-blocks HTML WordPress

@@ -23,7 +23,8 @@ Facades\View::composer('e-query-loop.view', function (View $view) {
     }
 
     $query_args = [
-        'post_type' => $post_types,
+        // One type stays a string, as before 0.15.13: plugins like Simple Custom Post Order only reorder a string post_type
+        'post_type' => count($post_types) === 1 ? reset($post_types) : array_values($post_types),
         'post__not_in' => [get_the_ID()], // Ignore current post
     ];
     if (!empty($query_attributes['perPage'])) {
