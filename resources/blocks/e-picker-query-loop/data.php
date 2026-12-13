@@ -32,6 +32,8 @@ Facades\View::composer('e-picker-query-loop.view', function (View $view) {
         'orderby' => 'post__in', // Preserve the manual pick order stored in the block
         'post__not_in' => [get_the_ID()], // Ignore current post
         'posts_per_page' => count($post_ids),
+        // Else a secondary query can count as is_home and prepend unpicked sticky posts
+        'ignore_sticky_posts' => true,
     ];
 
     /*

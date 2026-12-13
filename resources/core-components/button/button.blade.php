@@ -24,6 +24,10 @@ Usage:
   // Undo one `&amp;` first: $url usually arrives e()-escaped and stored URLs may already hold `&amp;`,
   // which esc_url() alone turns into `&#038;amp;`. Only `&amp;`: decoded quotes would be stripped.
   $href = !empty($url) ? esc_url(str_replace('&amp;', '&', $url)) : '';
+  // Titles are usually plain text (TextControl) but may hold allowed HTML (<br>, <strong>).
+  // kses drops a `<` that doesn't start a complete tag along with the text after it ("x < y" -> "x ",
+  // "A<B" -> "A"), so encode those first; a lone `>` kses already encodes.
+  $label = wp_kses_post(preg_replace('/<(?![a-zA-Z\/!][^<>]*>)/', '&lt;', $title));
   $dataAttributesInline = '';
   if (!empty($dataAttributes)) {
       $dataAttributesInline = implode(
@@ -54,7 +58,7 @@ Usage:
     {!! $dataAttributesInline !!}
   >
     <span class="btn__text">
-      {!! wp_kses_post($title) !!}
+      {!! $label !!}
     </span>
     {!! $icon ?? '' !!}
   </a>
@@ -68,7 +72,7 @@ Usage:
     {!! $dataAttributesInline !!}
   >
     <span class="btn__text">
-      {!! wp_kses_post($title) !!}
+      {!! $label !!}
     </span>
     {!! $icon ?? '' !!}
   </button>

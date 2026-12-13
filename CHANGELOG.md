@@ -1,5 +1,21 @@
 # Webentor Core Changelog
 
+## 0.16.2
+
+- **Query loops no longer prepend sticky posts.** A secondary `WP_Query` whose `post_type` is an
+  array, or a type without an archive, counts as `is_home`, and WordPress then prepends every
+  sticky post of that type. `e-picker-query-loop` showed posts nobody picked and both loops went
+  past `perPage`. Both blocks now set `ignore_sticky_posts`, as `core/query` does by default; they
+  have no sticky option, so nothing relied on the prepend.
+- **Button labels keep a plain-text `<`.** `<x-button>` printed the label with `wp_kses_post()`,
+  which drops a `<` that does not start a complete tag together with the text after it, so a
+  plain-text title like `x < y and y > z` rendered as `x  z` and `A<B` as `A`. Such `<` are now
+  encoded first; allowed HTML in titles (`<br>`, `<strong>`) still renders. Complete tag-like text
+  (`<tag>`) is still removed, as it can't be told apart from markup.
+- A transparent patch within `^0.16`: `pnpm up @webikon/webentor-core` and
+  `composer update webikon/webentor-core`, then `wp acorn optimize:clear`. Drop any theme
+  `webentor/query_loop_args` filter that only set `ignore_sticky_posts`.
+
 ## 0.16.1
 
 - **`e-query-loop` keeps plugin post ordering.** Since 0.15.13 the loop passed `post_type` as
