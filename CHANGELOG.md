@@ -12,6 +12,11 @@
   plain-text title like `x < y and y > z` rendered as `x  z` and `A<B` as `A`. Such `<` are now
   encoded first; allowed HTML in titles (`<br>`, `<strong>`) still renders. Complete tag-like text
   (`<tag>`) is still removed, as it can't be told apart from markup.
+- **Hidden tabs drop their nav button.** Since 0.16.0 `render_block` filters ("Hide block", Block
+  Visibility) reach nested blocks, so a hidden `e-tab-container` panel was removed but `e-tabs`
+  still built its navigation from the saved blocks: the hidden tab kept its button, and a hidden
+  first tab opened the set on a panel that wasn't there. The nav now skips panels a filter
+  emptied, and the first visible tab opens. Viewport-only visibility (CSS classes) is unchanged.
 - A transparent patch within `^0.16`: `pnpm up @webikon/webentor-core` and
   `composer update webikon/webentor-core`, then `wp acorn optimize:clear`. Drop any theme
   `webentor/query_loop_args` filter that only set `ignore_sticky_posts`.

@@ -509,8 +509,14 @@ function get_tabs_nav_data(\WP_Block $block)
         return $tabs_nav;
     }
 
+    $hidden_panels = hidden_tab_panels();
+
     foreach ($block->inner_blocks as $child_block) {
         $attributes = $child_block->attributes;
+
+        if (isset($hidden_panels[$child_block])) {
+            continue;
+        }
 
         if (isset($attributes['title']) && !empty($attributes['title'])) {
             $tabs_nav[] = [
@@ -522,6 +528,56 @@ function get_tabs_nav_data(\WP_Block $block)
 
     return $tabs_nav;
 }
+
+/**
+ * Tab panels that a render_block filter emptied ("Hide block", Block Visibility, …).
+ * WP renders the panels before e-tabs builds its nav, and since 0.16 those filters reach
+ * nested blocks, so the nav must skip what they removed or a hidden first tab opens blank.
+ *
+ * @return \WeakMap<\WP_Block, true>
+ */
+function hidden_tab_panels(): \WeakMap
+{
+    static $hidden = null;
+
+    return $hidden ??= new \WeakMap();
+}
+
+function mark_tab_panel(\WP_Block $panel, $output): void
+{
+    // Set and cleared on every render: the same tree can render again with other visibility.
+    if (trim((string) $output) === '') {
+        hidden_tab_panels()[$panel] = true;
+    } else {
+        unset(hidden_tab_panels()[$panel]);
+    }
+}
+
+// Last priority: sees the panel after every visibility filter has run.
+add_filter('render_block_webentor/e-tab-container', function ($block_content, $parsed_block, $instance = null) {
+    if ($instance instanceof \WP_Block) {
+        mark_tab_panel($instance, $block_content);
+    }
+
+    return $block_content;
+}, PHP_INT_MAX, 3);
+
+// A panel short-circuited by pre_render_block never renders, so the filter above never sees it.
+add_filter('pre_render_block', function ($pre_render, $parsed_block, $parent_block = null) {
+    if ($pre_render === null || ($parsed_block['blockName'] ?? '') !== 'webentor/e-tab-container' || !$parent_block instanceof \WP_Block) {
+        return $pre_render;
+    }
+
+    // shortcut: two byte-identical panels match the first; they share a title (and nav id) anyway.
+    foreach ($parent_block->inner_blocks as $panel) {
+        if ($panel->parsed_block === $parsed_block) {
+            mark_tab_panel($panel, $pre_render);
+            break;
+        }
+    }
+
+    return $pre_render;
+}, PHP_INT_MAX, 3);
 
 /**
  * Add custom categories to Gutenberg
