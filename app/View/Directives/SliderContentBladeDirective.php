@@ -12,8 +12,11 @@ class SliderContentBladeDirective
         return "<?php
             \$dom = new \\DOMDocument('1.0', 'utf-8');
             libxml_use_internal_errors(true); // Suppress errors
+            // loadHTML() assumes ISO-8859-1. Pure-ASCII input (numeric entities) survives that, an
+            // embedded <meta charset> and bad bytes; an <?xml encoding> prefix doesn't on libxml 2.9.
+            // shortcut: <script>/<style> text keeps them as entities (as before); Dom\\HTMLDocument once PHP >= 8.4.
             \$dom->loadHTML(
-                '<div>' . mb_convert_encoding($expression, 'HTML-ENTITIES', 'UTF-8') . '</div>',
+                '<div>' . mb_encode_numericentity($expression, [0x80, 0x10FFFF, 0, 0x1FFFFF], 'UTF-8') . '</div>',
                 LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
             );
             libxml_clear_errors(); // Clear errors

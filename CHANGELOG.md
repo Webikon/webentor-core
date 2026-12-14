@@ -1,5 +1,13 @@
 # Webentor Core Changelog
 
+## 0.16.3
+
+- **`@sliderContent` no longer logs a PHP 8.2+ deprecation.** It kept UTF-8 text intact for
+  `DOMDocument::loadHTML()` with `mb_convert_encoding(…, 'HTML-ENTITIES')`, which logged
+  "Handling HTML entities via mbstring is deprecated" on every slider render. It now uses
+  `mb_encode_numericentity()`; rendered HTML is unchanged. Compiled Blade views keep the old code
+  until `wp acorn optimize:clear`.
+
 ## 0.16.2
 
 - **Query loops no longer prepend sticky posts.** A secondary `WP_Query` whose `post_type` is an
